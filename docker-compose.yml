@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ORGANIZER_PASSWORD: ${ORGANIZER_PASSWORD:?Define ORGANIZER_PASSWORD in .env}
+    volumes:
+      # SQLite database: survives restarts and rebuilds.
+      - nochebuena-data:/data
+      # Live code: changes to the web are served without rebuilding.
+      - ./index.html:/app/index.html:ro
+      - ./css:/app/css:ro
+      - ./js:/app/js:ro
+      - ./datos:/app/datos:ro
+      - ./server:/app/server:ro
+    restart: unless-stopped
+
+volumes:
+  nochebuena-data:

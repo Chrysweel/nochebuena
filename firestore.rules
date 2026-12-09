@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The only signed-in user is the organizer account.
+    function isOrg() { return request.auth != null; }
+
+    match /guests/{id}     { allow read: if true; allow write: if isOrg(); }
+    match /items/{id}      { allow read: if true; allow write: if isOrg(); }
+    match /categories/{id} { allow read: if true; allow write: if isOrg(); }
+    match /settings/{id}   { allow read: if true; allow write: if isOrg(); }
+
+    // Guests only see dishes published in the public menu.
+    match /dishes/{id} {
+      allow read: if isOrg() || resource.data.confirmed == true;
+      allow write: if isOrg();
+    }
+
+    // Guests can create suggestions and add/remove a single vote.
+    match /suggestions/{id} {
+      allow read: if true;
+      allow create: if isOrg() || (
+        request.resource.data.keys().hasOnly(['text', 'author', 'authorId', 'votes', 'status', 'createdAt'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 300
+        && request.resource.data.author is string
+        && request.resource.data.author.size() <= 60
+        && request.resource.data.status == 'open'
+        && request.resource.data.votes is list
+        && request.resource.data.votes.size() <= 1
+        && request.resource.data.createdAt == request.time
+      );
+      allow update: if isOrg() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+        && request.resource.data.votes is list
+        && math.abs(request.resource.data.votes.size() - resource.data.votes.size()) == 1
+      );
+      allow delete: if isOrg();
+    }
+  }
+}

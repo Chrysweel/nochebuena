@@ -1,0 +1,18 @@
+# Secrets
+.env
+
+# Local database
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Real event data (names, shopping list). Only the *.example.csv files are public.
+datos/*.csv
+!datos/*.example.csv
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+node_modules/
