@@ -1,25 +1,26 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The only signed-in user is the organizer account.
-    function isOrg() { return request.auth != null; }
+    // Two accounts: the organizer and a shared guest account. Nothing is readable without signing in.
+    function signedIn() { return request.auth != null; }
+    function isOrg() { return signedIn() && request.auth.token.email == 'organizador@nochebuena.app'; }
 
-    match /guests/{id}     { allow read: if true; allow write: if isOrg(); }
-    match /items/{id}      { allow read: if true; allow write: if isOrg(); }
-    match /categories/{id} { allow read: if true; allow write: if isOrg(); }
-    match /settings/{id}   { allow read: if true; allow write: if isOrg(); }
+    match /guests/{id}     { allow read: if signedIn(); allow write: if isOrg(); }
+    match /items/{id}      { allow read: if signedIn(); allow write: if isOrg(); }
+    match /categories/{id} { allow read: if signedIn(); allow write: if isOrg(); }
+    match /settings/{id}   { allow read: if signedIn(); allow write: if isOrg(); }
 
     // Guests only see dishes published in the public menu.
     match /dishes/{id} {
-      allow read: if isOrg() || resource.data.confirmed == true;
+      allow read: if isOrg() || (signedIn() && resource.data.confirmed == true);
       allow write: if isOrg();
     }
 
     // Guests can create suggestions and add/remove a single vote.
     match /suggestions/{id} {
-      allow read: if true;
-      allow create: if isOrg() || (
-        request.resource.data.keys().hasOnly(['text', 'author', 'authorId', 'votes', 'status', 'createdAt'])
+      allow read: if signedIn();
+      allow create: if isOrg() || (signedIn()
+        && request.resource.data.keys().hasOnly(['text', 'author', 'authorId', 'votes', 'status', 'createdAt'])
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 300
@@ -30,8 +31,8 @@ service cloud.firestore {
         && request.resource.data.votes.size() <= 1
         && request.resource.data.createdAt == request.time
       );
-      allow update: if isOrg() || (
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+      allow update: if isOrg() || (signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
         && request.resource.data.votes is list
         && math.abs(request.resource.data.votes.size() - resource.data.votes.size()) == 1
       );

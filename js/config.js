@@ -14,6 +14,10 @@ export const firebaseConfig = {
 // The "silly password" is that account's password.
 export const ORGANIZER_EMAIL = 'organizador@nochebuena.app';
 
+// Shared guest account (Firebase only): its password is the one given to the family.
+// Without signing in, nothing can be read (see firestore.rules).
+export const GUEST_EMAIL = 'comensal@nochebuena.app';
+
 export const EVENT_TITLE = 'Navidad 2026';
 
 export const DEFAULT_CATEGORIES = ['Bebida', 'Comida', 'Pinchos', 'Postres', 'Otros'];

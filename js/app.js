@@ -45,7 +45,7 @@ const state = {
   data: { guests: [], items: [], categories: [], dishes: [], suggestions: [], settings: [] },
 };
 let store;
-let dishesUnsub = null;
+let unsubs = [];
 
 const currentGuest = () => state.data.guests.find(g => g.id === state.guestId);
 const sortedGuests = () => [...state.data.guests].sort(byName);
@@ -67,16 +67,23 @@ async function init() {
     return;
   }
   store.pendingImport?.().then(data => { state.importData = data; render(); });
-  for (const col of ['guests', 'items', 'categories', 'suggestions', 'settings']) {
-    store.subscribe(col, docs => { state.data[col] = docs; render(); });
-  }
-  store.onAuth(isOrg => {
+  // signedIn is false only in Firebase before entering a password: nothing is readable then.
+  store.onAuth((isOrg, signedIn = true) => {
     state.isOrg = isOrg;
+    state.signedIn = signedIn;
     state.authReady = true;
     if (state.role === 'org' && !isOrg) persist('role', null);
-    // Guests may only read confirmed dishes (enforced by Firestore rules).
-    dishesUnsub?.();
-    dishesUnsub = store.subscribe('dishes', docs => { state.data.dishes = docs; render(); }, { onlyConfirmed: !isOrg });
+    unsubs.forEach(unsub => unsub());
+    unsubs = [];
+    if (!signedIn) {
+      for (const col of Object.keys(state.data)) state.data[col] = [];
+    } else {
+      for (const col of ['guests', 'items', 'categories', 'suggestions', 'settings']) {
+        unsubs.push(store.subscribe(col, docs => { state.data[col] = docs; render(); }));
+      }
+      // Guests may only read confirmed dishes (enforced by Firestore rules).
+      unsubs.push(store.subscribe('dishes', docs => { state.data.dishes = docs; render(); }, { onlyConfirmed: !isOrg }));
+    }
     render();
   });
 }
@@ -97,8 +104,11 @@ function render() {
 function screen() {
   if (!state.authReady) return '<p class="loading">Cargando…</p>';
   if (state.role === 'org' && state.isOrg) return main('org');
-  if (state.role === 'guest') return state.guestId ? main('guest') : pickGuestScreen();
-  if (state.screen === 'password') return passwordScreen();
+  if (state.role === 'guest') {
+    if (!state.signedIn) return passwordScreen('guest');
+    return state.guestId ? main('guest') : pickGuestScreen();
+  }
+  if (state.screen === 'password') return passwordScreen('org');
   return welcomeScreen();
 }
 
@@ -116,12 +126,13 @@ function welcomeScreen() {
   </main>`;
 }
 
-function passwordScreen() {
+function passwordScreen(kind) {
+  const org = kind === 'org';
   return `<main class="welcome">
     <div class="logo soft">${icon('lock')}</div>
-    <h1>Organización</h1>
-    <p class="muted">Introduce la contraseña para gestionar la cena.</p>
-    <form id="login" class="stack">
+    <h1>${org ? 'Organización' : 'Comensales'}</h1>
+    <p class="muted">${org ? 'Introduce la contraseña para gestionar la cena.' : 'Introduce la contraseña que te han pasado los organizadores.'}</p>
+    <form id="login" class="stack" data-kind="${kind}">
       <input type="password" name="pw" placeholder="Contraseña" autocomplete="current-password" required autofocus>
       ${state.pwError ? `<p class="error">${esc(state.pwError)}</p>` : ''}
       <button class="btn big primary">Entrar</button>
@@ -837,7 +848,7 @@ const ACTIONS = {
     if (!el.dataset.armed) { el.dataset.armed = '1'; el.textContent = '¿Seguro? Se perderá lo que hayas metido. Toca otra vez'; return; }
     store.resetDemo();
   },
-  'as-guest': () => { persist('role', 'guest'); render(); },
+  'as-guest': () => { state.pwError = ''; persist('role', 'guest'); render(); },
   'as-org': () => { state.screen = 'password'; state.pwError = ''; render(); },
   back: () => { state.screen = null; persist('role', null); persist('guestId', null); render(); },
   'pick-guest': id => { persist('guestId', id); state.view = null; render(); },
@@ -955,11 +966,13 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'login') return;
   e.preventDefault();
   try {
-    await store.login(new FormData(e.target).get('pw'));
+    const password = new FormData(e.target).get('pw');
+    const org = e.target.dataset.kind === 'org';
+    await (org ? store.login(password) : store.loginGuest(password));
     state.screen = null;
     state.pwError = '';
     state.view = null;
-    persist('role', 'org');
+    persist('role', org ? 'org' : 'guest');
   } catch {
     state.pwError = 'Contraseña incorrecta';
   }

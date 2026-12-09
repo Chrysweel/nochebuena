@@ -1,4 +1,4 @@
-import { firebaseConfig, ORGANIZER_EMAIL } from './config.js';
+import { firebaseConfig, ORGANIZER_EMAIL, GUEST_EMAIL } from './config.js';
 import { buildSeed } from './seed.js';
 
 const FIREBASE_VERSION = '10.14.1';
@@ -141,8 +141,12 @@ async function createFirebaseStore() {
         await batch.commit();
       }
     },
-    onAuth: cb => au.onAuthStateChanged(auth, user => cb(!!user)),
+    // Guests need the shared guest password before reading anything.
+    guestLogin: true,
+    // cb(isOrg, signedIn): the organizer and the guest account are both signed-in users.
+    onAuth: cb => au.onAuthStateChanged(auth, user => cb(user?.email === ORGANIZER_EMAIL, !!user)),
     login: password => au.signInWithEmailAndPassword(auth, ORGANIZER_EMAIL, password),
+    loginGuest: password => au.signInWithEmailAndPassword(auth, GUEST_EMAIL, password),
     logout: () => au.signOut(auth),
   };
 }
