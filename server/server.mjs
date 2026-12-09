@@ -19,11 +19,11 @@ if (!PASSWORD) {
 }
 
 const COLLECTIONS = new Set(['guests', 'items', 'categories', 'dishes', 'suggestions', 'settings']);
-const PUBLIC_PATHS = ['index.html', 'js/', 'css/', 'datos/'];
+const PUBLIC_PATHS = ['index.html', 'manifest.webmanifest', 'icons/', 'js/', 'css/', 'datos/'];
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.csv': 'text/csv; charset=utf-8',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png',
 };
 
 // ---------- Database ----------

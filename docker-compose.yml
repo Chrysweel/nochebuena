@@ -10,6 +10,8 @@ services:
       - nochebuena-data:/data
       # Live code: changes to the web are served without rebuilding.
       - ./index.html:/app/index.html:ro
+      - ./manifest.webmanifest:/app/manifest.webmanifest:ro
+      - ./icons:/app/icons:ro
       - ./css:/app/css:ro
       - ./js:/app/js:ro
       - ./datos:/app/datos:ro

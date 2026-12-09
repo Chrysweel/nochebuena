@@ -1,6 +1,7 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY index.html ./
+COPY index.html manifest.webmanifest ./
+COPY icons ./icons
 COPY css ./css
 COPY js ./js
 COPY datos ./datos
