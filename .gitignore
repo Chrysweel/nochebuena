@@ -17,3 +17,6 @@ datos/*.json
 .idea/
 .DS_Store
 node_modules/
+
+# Local notes
+*.local.md
