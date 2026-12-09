@@ -123,6 +123,24 @@ async function createFirebaseStore() {
     remove: (col, id) => fs.deleteDoc(ref(col, id)),
     vote: (id, guestId, on) =>
       fs.updateDoc(ref('suggestions', id), { votes: on ? fs.arrayUnion(guestId) : fs.arrayRemove(guestId) }),
+    // One-off migration from the local Docker server: it exports its database to
+    // datos/firebase-import.json (git-ignored), which the organizer uploads here.
+    async pendingImport() {
+      try {
+        const res = await fetch('datos/firebase-import.json', { cache: 'no-store' });
+        return res.ok ? await res.json() : null;
+      } catch {
+        return null;
+      }
+    },
+    async importData(data) {
+      const ops = Object.entries(data).flatMap(([col, docs]) => docs.map(({ id, ...rest }) => [col, id, rest]));
+      for (let i = 0; i < ops.length; i += 400) {
+        const batch = fs.writeBatch(db);
+        ops.slice(i, i + 400).forEach(([col, id, rest]) => batch.set(ref(col, id), rest));
+        await batch.commit();
+      }
+    },
     onAuth: cb => au.onAuthStateChanged(auth, user => cb(!!user)),
     login: password => au.signInWithEmailAndPassword(auth, ORGANIZER_EMAIL, password),
     logout: () => au.signOut(auth),

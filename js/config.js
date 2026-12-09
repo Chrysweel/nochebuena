@@ -2,10 +2,12 @@
 // These values are public by design; security comes from firestore.rules.
 // Leave apiKey empty to run in demo mode (data stored only in this browser).
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: '',
+  apiKey: 'AIzaSyC9QiFccKRm2v-sCWQ3WRRXz9n4SpmS4j0',
+  authDomain: 'nochebuena-24058.firebaseapp.com',
+  projectId: 'nochebuena-24058',
+  storageBucket: 'nochebuena-24058.firebasestorage.app',
+  messagingSenderId: '366400921943',
+  appId: '1:366400921943:web:711b9d7f08a9de82b75e12',
 };
 
 // The single organizer account created in Firebase Authentication.

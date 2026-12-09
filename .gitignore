@@ -10,6 +10,7 @@ data/
 # Real event data (names, shopping list). Only the *.example.csv files are public.
 datos/*.csv
 !datos/*.example.csv
+datos/*.json
 
 # Editors / OS
 .vscode/

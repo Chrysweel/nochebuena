@@ -66,6 +66,7 @@ async function init() {
     app.innerHTML = `<p class="loading">No se pudo conectar: ${esc(err.message)}</p>`;
     return;
   }
+  store.pendingImport?.().then(data => { state.importData = data; render(); });
   for (const col of ['guests', 'items', 'categories', 'suggestions', 'settings']) {
     store.subscribe(col, docs => { state.data[col] = docs; render(); });
   }
@@ -180,6 +181,7 @@ function groupByCategory(items) {
 }
 
 function localDataBanner() {
+  if (store.mode === 'firebase') return firebaseImportBanner();
   if (store.mode !== 'api' || !store.localDemoData()) return '';
   return `<div class="card warn import-card">${icon('alert')}<div>
       <p><b>Este navegador tiene datos de la demo local.</b> ¿Los subes al servidor? Sustituirán a los que hay ahora en el servidor.</p>
@@ -797,11 +799,29 @@ function guestForm(guest = {}) {
   });
 }
 
+// Shown to the organizer while Firebase is empty and the local server's export exists.
+function firebaseImportBanner() {
+  const data = state.importData;
+  if (!data || state.data.guests.length) return '';
+  const count = col => (data[col] || []).length;
+  return `<div class="card warn import-card">${icon('alert')}<div>
+      <p><b>Firebase está vacío.</b> ¿Subes los datos del servidor local? ${count('guests')} comensales, ${count('items')} productos, ${count('categories')} partidas, ${count('dishes')} platos y ${count('suggestions')} ideas.</p>
+      <div class="row-actions"><button class="btn small primary" data-action="import-firebase">Subir a Firebase</button></div>
+    </div></div>`;
+}
+
 // ---------- Actions ----------
 
 const find = (col, id) => state.data[col].find(x => x.id === id);
 
 const ACTIONS = {
+  'import-firebase': async (_, el) => {
+    el.disabled = true; el.textContent = 'Subiendo…';
+    await store.importData(state.importData);
+    state.importData = null;
+    toast('Datos subidos a Firebase');
+    render();
+  },
   'import-local': async (_, el) => {
     if (!el.dataset.armed) { el.dataset.armed = '1'; el.textContent = '¿Seguro? Toca otra vez'; return; }
     await store.importLocalDemo();
