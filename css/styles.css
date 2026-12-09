@@ -384,7 +384,11 @@ dialog#sheet::backdrop { background: rgba(0,0,0,.5); }
   column-gap: 10px; row-gap: 2px; align-items: center;
   padding: 7px 12px 7px 10px; border-top: 1px solid var(--hairline-soft);
 }
-.crow.readonly { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name price" "meta units"; padding-left: 14px; }
+.crow.readonly { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "line units price"; min-height: 44px; padding: 8px 14px; }
+.crow-line { grid-area: line; display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.crow-line .crow-name { min-width: 0; flex: 0 1 auto; }
+.crow-line .crow-qty { min-width: 0; flex: 0 100 auto; }
+.crow-line .daytag { align-self: center; }
 .crow:first-child { border-top: 0; }
 .crow-name { grid-area: name; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crow-meta { grid-area: meta; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; min-height: 18px; }

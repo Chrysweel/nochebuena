@@ -264,7 +264,15 @@ function itemRow(i, org) {
     ? `<button class="check-btn ${done ? 'on' : ''} ${i.status === 'home' ? 'home' : ''}" data-action="toggle-bought" data-id="${id}"
         aria-label="${done ? 'Volver a pendiente' : 'Marcar comprado'}">${i.status === 'home' ? icon('house') : icon('check')}</button>`
     : '';
-  // Two short lines: name + price, then format/day + units; check on the left.
+  // Guests (read-only): a single line with name, format, day, units and price.
+  if (!org) {
+    return `<li class="crow readonly ${done ? 'done' : ''}">
+      <span class="crow-line"><span class="crow-name">${esc(i.name)}</span>${i.qty ? `<span class="crow-qty">${esc(i.qty)}</span>` : ''}${dayTag(i.day)}</span>
+      ${stepper}
+      <span class="crow-price">${price}</span>
+    </li>`;
+  }
+  // Organizer: two short lines (name + price, then format/day + units); check on the left.
   const edit = org ? `data-action="edit-item" data-id="${id}"` : '';
   return `<li class="crow ${done ? 'done' : ''} ${org ? '' : 'readonly'}">
     <span class="crow-name" ${edit}>${esc(i.name)}</span>
