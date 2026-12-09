@@ -58,9 +58,9 @@ python3 -m http.server 8000
 3. En Firestore → pestaña **Reglas**: pega el contenido de `firestore.rules` y pulsa **Publicar**.
 4. **Authentication** → Comenzar → **Correo electrónico/contraseña** → Habilitar.
 5. Authentication → **Usuarios** → Agregar usuario:
-   - Correo: `organizador@nochebuena.app` (el que figura en `ORGANIZER_EMAIL` dentro de `js/config.js`; no tiene que existir de verdad).
+   - Correo: el de `ORGANIZER_EMAIL` en `js/config.js` (no tiene que existir de verdad).
    - Contraseña: la contraseña «chorra» del organizador (mínimo 6 caracteres).
-   - Añade otro usuario `comensal@nochebuena.app` (`GUEST_EMAIL` en `js/config.js`) con la contraseña que daréis a los invitados. Sin ella no se puede ver nada.
+   - Añade otro usuario con el correo de `GUEST_EMAIL` en `js/config.js` y la contraseña que daréis a los invitados. Sin ella no se puede ver nada.
 6. Configuración del proyecto (⚙️) → **Tus apps** → icono web `</>` → registra la app y copia `apiKey`, `authDomain`, `projectId` y `appId` en `js/config.js`.
 7. Authentication → Configuración → **Dominios autorizados** → añade `TU_USUARIO.github.io`.
 
