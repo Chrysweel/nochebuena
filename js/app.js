@@ -204,6 +204,10 @@ function localDataBanner() {
 }
 
 function shopView(org) {
+  // Day filters only make sense when the current tab has single-day items.
+  const inTab = i => (state.shopTab === 'pending') === (i.status === 'pending');
+  const canFilter = state.data.items.some(i => inTab(i) && (i.day === 'nb' || i.day === 'nav'));
+  if (!canFilter) state.dayFilter = 'all';
   const items = state.data.items.filter(i => state.dayFilter === 'all' || i.day === state.dayFilter || i.day === 'both');
   const pending = items.filter(i => i.status === 'pending');
   const have = items.filter(i => i.status !== 'pending');
@@ -212,9 +216,10 @@ function shopView(org) {
   const segmented = `<div class="segmented">${[['pending', `Por comprar (${pending.length})`], ['have', `Ya tenemos (${have.length})`]]
     .map(([k, l]) => `<button class="${state.shopTab === k ? 'on' : ''}" data-action="shop-tab" data-id="${k}">${l}</button>`).join('')}</div>`;
   const pendingTotal = pending.reduce((acc, i) => acc + (Number(i.price) || 0), 0);
-  const chips = `<div class="chips compact">${[['all', 'Todos'], ['nb', 'Nochebuena'], ['nav', 'Navidad']]
-    .map(([k, l]) => `<button class="chip ${state.dayFilter === k ? 'on' : ''}" data-action="day-filter" data-id="${k}">${l}</button>`).join('')}
-    ${state.shopTab === 'pending' && pendingTotal > 0 ? `<span class="chips-sum">≈ ${money(pendingTotal)}</span>` : ''}</div>`;
+  const sum = state.shopTab === 'pending' && pendingTotal > 0 ? `<span class="chips-sum">≈ ${money(pendingTotal)}</span>` : '';
+  const dayChips = canFilter ? [['all', 'Todos'], ['nb', 'Nochebuena'], ['nav', 'Navidad']]
+    .map(([k, l]) => `<button class="chip ${state.dayFilter === k ? 'on' : ''}" data-action="day-filter" data-id="${k}">${l}</button>`).join('') : '';
+  const chips = dayChips || sum ? `<div class="chips compact">${dayChips}${sum}</div>` : '';
   const groups = groupByCategory(list).map(([cat, its]) => {
     const key = `${state.shopTab}:${cat}`;
     const open = !state.collapsed.has(key);
