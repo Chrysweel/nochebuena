@@ -421,3 +421,14 @@ dialog#sheet::backdrop { background: rgba(0,0,0,.5); }
 .chips-sum { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; font-weight: 600; }
 .segmented { margin-bottom: 10px; }
 .segmented button { padding: 6px 0 10px; font-size: 15px; }
+
+/* Password field with show/hide toggle. */
+.pw-field { position: relative; }
+.pw-field input { width: 100%; padding-right: 48px; }
+.pw-toggle {
+  position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 50%;
+}
+.pw-toggle:hover { color: var(--ink); }
+.pw-toggle svg { width: 20px; height: 20px; }

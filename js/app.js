@@ -133,7 +133,10 @@ function passwordScreen(kind) {
     <h1>${org ? 'Organización' : 'Comensales'}</h1>
     <p class="muted">${org ? 'Introduce la contraseña para gestionar la cena.' : 'Introduce la contraseña que te han pasado los organizadores.'}</p>
     <form id="login" class="stack" data-kind="${kind}">
-      <input type="password" name="pw" placeholder="Contraseña" autocomplete="current-password" required autofocus>
+      <div class="pw-field">
+        <input type="password" name="pw" placeholder="Contraseña" autocomplete="current-password" required autofocus>
+        <button type="button" class="pw-toggle" data-action="toggle-pw" aria-label="Mostrar contraseña">${icon('eye')}</button>
+      </div>
       ${state.pwError ? `<p class="error">${esc(state.pwError)}</p>` : ''}
       <button class="btn big primary">Entrar</button>
       <button type="button" class="btn ghost" data-action="back">Volver</button>
@@ -960,6 +963,15 @@ const ACTIONS = {
   'reject-idea': id => store.update('suggestions', id, { status: 'rejected' }),
   'reopen-idea': id => store.update('suggestions', id, { status: 'open' }),
   'delete-idea': id => store.remove('suggestions', id),
+  // Show or hide the password without re-rendering (keeps what was typed).
+  'toggle-pw': (_, el) => {
+    const input = el.parentElement.querySelector('input');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    el.innerHTML = icon(show ? 'eye-off' : 'eye');
+    el.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    input.focus();
+  },
 };
 
 document.addEventListener('click', async e => {
