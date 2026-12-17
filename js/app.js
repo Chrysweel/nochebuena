@@ -534,7 +534,7 @@ function dishRow(d, org) {
   return `<li class="row">
     <div class="row-main" ${org ? `data-action="edit-dish" data-id="${esc(d.id)}"` : ''}>
       <div class="row-title">${esc(d.name)}</div>
-      <div class="row-meta">${org ? `${esc(d.course)} · ${d.confirmed ? '<span class="badge ok">Público</span>' : '<span class="badge idea">Idea</span>'}` : ''}${d.notes ? ` <span class="muted">${esc(d.notes)}</span>` : ''}</div>
+      <div class="row-meta">${org ? `${esc(d.course)}${d.day === 'both' ? ' · Ambos días' : ''} · ${d.confirmed ? '<span class="badge ok">Público</span>' : '<span class="badge idea">Idea</span>'}` : ''}${d.notes ? ` <span class="muted">${esc(d.notes)}</span>` : ''}</div>
     </div>
     ${org ? `<button class="btn small" data-action="toggle-dish" data-id="${esc(d.id)}">${d.confirmed ? 'Ocultar' : 'Publicar'}</button>` : ''}
   </li>`;
@@ -544,8 +544,8 @@ function menuView(org) {
   const dishes = [...state.data.dishes].sort(byName);
   if (org) {
     return `<p class="muted small">Apunta ideas de platos. Cuando estén decididos, publícalos y los verán todos.</p>
-      ${['nb', 'nav', 'both'].map(day => {
-        const list = dishes.filter(d => d.day === day)
+      ${['nb', 'nav'].map(day => {
+        const list = dishes.filter(d => d.day === day || d.day === 'both')
           .sort((a, b) => COURSES.indexOf(a.course) - COURSES.indexOf(b.course));
         return `<section class="group"><h3>${DAY_LABEL[day]}</h3>
           <ul class="list">${list.map(d => dishRow(d, true)).join('') || '<li class="row muted">Nada todavía</li>'}</ul></section>`;
